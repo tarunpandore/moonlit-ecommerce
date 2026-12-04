@@ -190,6 +190,27 @@ class _LoginScreenState extends State<LoginScreen> {
                                     : (_isSignUp ? 'Create Account' : 'Sign In'),
                               ),
                             ),
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: loading
+                                  ? null
+                                  : () {
+                                      HapticFeedback.selectionClick();
+                                      context
+                                          .read<AuthBloc>()
+                                          .add(AuthGoogleSignInRequested());
+                                    },
+                              icon: const Icon(Icons.g_mobiledata_rounded, size: 22),
+                              label: const Text('Continue with Google'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: MoonLitTheme.obsidian,
+                                side: const BorderSide(color: MoonLitTheme.border),
+                                padding: const EdgeInsets.symmetric(vertical: 13),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
                           ],
                         );
                       },

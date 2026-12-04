@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../core/api_client.dart';
 import '../models/user_profile.dart';
@@ -82,6 +84,53 @@ class AuthRepository {
     return fetchMe();
   }
 
+  static const _googleWebClientId =
+      '663670352573-i63k5c17pkjlmijg58g8m3ogcb1n7sm8.apps.googleusercontent.com';
+
+  Future<({UserProfile profile, List<AddressModel> addresses})?> signInWithGoogle() async {
+    final googleSignIn = GoogleSignIn(
+      scopes: const ['email', 'profile'],
+      serverClientId: _googleWebClientId,
+    );
+    final googleUser = await googleSignIn.signIn();
+    if (googleUser == null) return null;
+
+    final googleAuth = await googleUser.authentication;
+    final idToken = googleAuth.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw Exception('Google Sign-In did not return an ID token');
+    }
+
+    try {
+      await FirebaseAuth.instance.signInWithCredential(
+        GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: idToken,
+        ),
+      );
+    } catch (_) {
+      // Do not block backend sign-in if Firebase Auth is unavailable on a target.
+    }
+
+    final res = await _dio.post(
+      '/api/v1/auth/google',
+      data: {
+        'idToken': idToken,
+        if (googleAuth.accessToken != null) 'accessToken': googleAuth.accessToken,
+      },
+    );
+    final session = res.data['session'] as Map<String, dynamic>?;
+    final accessToken = session?['access_token']?.toString();
+    if (accessToken == null || accessToken.isEmpty) {
+      throw Exception('Google login did not return a session token');
+    }
+    await _client.saveSessionTokens(
+      accessToken: accessToken,
+      refreshToken: session?['refresh_token']?.toString(),
+    );
+    return fetchMe();
+  }
+
   Future<void> sendPasswordReset(String email) async {
     await _dio.post('/api/v1/auth/forgot-password', data: {'email': email.trim()});
   }
@@ -126,6 +175,10 @@ class AuthRepository {
     } catch (_) {
       // Ignore network errors when clearing local session
     }
+    try {
+      await GoogleSignIn().signOut();
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
     await _client.clearTokens();
   }
 }

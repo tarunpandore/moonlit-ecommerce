@@ -68,6 +68,8 @@ class AuthAddressAdded extends AuthEvent {
 
 class AuthSignOutRequested extends AuthEvent {}
 
+class AuthGoogleSignInRequested extends AuthEvent {}
+
 sealed class AuthState extends Equatable {
   const AuthState();
   @override
@@ -126,6 +128,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         super(AuthUnknown()) {
     on<AuthStarted>(_onStarted);
     on<AuthSignInRequested>(_onSignIn);
+    on<AuthGoogleSignInRequested>(_onGoogleSignIn);
     on<AuthSignUpRequested>(_onSignUp);
     on<AuthPasswordResetRequested>(_onPasswordReset);
     on<AuthProfileUpdated>(_onProfileUpdated);
@@ -151,6 +154,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     try {
       final session = await _repo.signIn(event.email, event.password);
+      emit(AuthAuthenticated(
+        profile: session.profile,
+        addresses: session.addresses,
+      ));
+    } catch (e) {
+      emit(AuthUnauthenticated(_extractError(e)));
+    }
+  }
+
+  Future<void> _onGoogleSignIn(
+    AuthGoogleSignInRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    try {
+      final session = await _repo.signInWithGoogle();
+      if (session == null) {
+        emit(const AuthUnauthenticated());
+        return;
+      }
       emit(AuthAuthenticated(
         profile: session.profile,
         addresses: session.addresses,
