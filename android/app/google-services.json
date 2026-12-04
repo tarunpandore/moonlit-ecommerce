@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "663670352573",
+    "project_id": "moonlit-16dc0",
+    "storage_bucket": "moonlit-16dc0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:663670352573:android:9d173621176d8826c065d4",
+        "android_client_info": {
+          "package_name": "com.developer.moonlit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDL_02RzlH8KPhgRMVpVBVQI4nOpmSrUE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:663670352573:android:0d7d2680ab0addd8c065d4",
+        "android_client_info": {
+          "package_name": "com.example.ecom_app_01"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDL_02RzlH8KPhgRMVpVBVQI4nOpmSrUE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
